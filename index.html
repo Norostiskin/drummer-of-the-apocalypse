@@ -1241,11 +1241,93 @@ function frame(now) {
   draw();
   requestAnimationFrame(frame);
 }
-initScene();
-initArrow();
-draw();
-requestAnimationFrame(frame);
-setTimeout(() => { try { trackSrc(0); } catch (_) {} }, 400);
+const gameShell = document.getElementById("game-shell");
+
+gameShell.style.visibility = "hidden";
+
+const gate = document.createElement("div");
+gate.style.cssText =
+  "position:fixed;inset:0;z-index:9999;background:#09090d;color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font:18px Arial";
+
+document.body.appendChild(gate);
+
+async function startAfterSubscription() {
+  const tg = window.Telegram?.WebApp;
+  const initData = tg?.initData;
+
+  if (!initData) {
+    gate.innerHTML = "<h2>Открой игру через Telegram</h2>";
+    return;
+  }
+
+  gate.innerHTML = "<p>Проверяем подписку на канал...</p>";
+
+  try {
+    const response = await fetch(
+      "https://ukkrychsgtrezfkkglxi.supabase.co/functions/v1/check-subscription",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": "sb_publishable_fZh3W3Fwuj186pidfVhiew_igjR8vK6"
+        },
+        body: JSON.stringify({ initData })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Check failed");
+    }
+
+    if (!result.subscribed) {
+      gate.innerHTML = `
+        <div>
+          <h2>Доступ закрыт</h2>
+          <p>Подпишись на канал, чтобы играть</p>
+          <p><a href="https://t.me/norostt" style="color:#ff573d">ПОДПИСАТЬСЯ</a></p>
+          <button id="checkAgain" style="padding:15px;font-size:18px">
+            Я подписался — проверить
+          </button>
+        </div>
+      `;
+
+      document.getElementById("checkAgain").onclick =
+        startAfterSubscription;
+      return;
+    }
+
+    gate.remove();
+    gameShell.style.visibility = "visible";
+
+    initScene();
+    initArrow();
+    draw();
+    requestAnimationFrame(frame);
+
+    setTimeout(() => {
+      try { trackSrc(0); } catch (_) {}
+    }, 400);
+
+  } catch (error) {
+    console.error(error);
+
+    gate.innerHTML = `
+      <div>
+        <h2>Не удалось проверить подписку</h2>
+        <button id="checkAgain" style="padding:15px;font-size:18px">
+          Повторить проверку
+        </button>
+      </div>
+    `;
+
+    document.getElementById("checkAgain").onclick =
+      startAfterSubscription;
+  }
+}
+
+startAfterSubscription();
 })();
 </script>
 </body>
