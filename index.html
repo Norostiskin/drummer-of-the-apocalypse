@@ -181,7 +181,7 @@ ctx.imageSmoothingEnabled = false;
 const W = 360, H = 640;
 const LANES = [63, 141, 219, 297];
 const KEYS = ['ArrowLeft', 'ArrowDown', 'ArrowUp', 'ArrowRight'];
-const KEY_ALIASES = { a: 0, s: 1, d: 2, f: 3 }; // A left, S down, D up, F right (arrows still work too)
+const KEY_ALIASES = { a: 0, s: 1, d: 2, f: 3, 'ф': 0, 'ы': 1, 'в': 2, 'а': 3 }; // EN A/S/D/F и RU Ф/Ы/В/А (ф-влево, ы-вниз, в-вверх, а-вправо); стрелки тоже работают
 const KEY_LABELS = ['A', 'S', 'D', 'F'];     // key printed under each pad, same order
 const ARROWS = ['←', '↓', '↑', '→'];
 const TARGET_Y = 490, SPAWN_Y = 326, TRAVEL_MS = 1600;
